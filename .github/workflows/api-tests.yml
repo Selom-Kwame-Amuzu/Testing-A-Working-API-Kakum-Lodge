@@ -55,6 +55,9 @@ jobs:
       - name: Run API tests in Docker
         run: |
           mkdir -p api-tests/target/allure-results
+          # Runner is UID 1001, container user `ubuntu` is UID 1000; make the
+          # bind-mounted results directory writable for the container user.
+          chmod 0777 api-tests/target/allure-results
           docker run --rm --network host \
             -e BASE_URI=http://localhost:8080 \
             -v "$PWD/api-tests/target/allure-results:/work/target/allure-results" \

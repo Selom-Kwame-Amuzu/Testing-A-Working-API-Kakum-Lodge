@@ -20,9 +20,9 @@ ENV BASE_URI=http://localhost:8080 \
 
 WORKDIR /work
 
-# The Temurin image already provides `ubuntu` with UID 1000, matching the
-# GitHub Actions runner user so mounted Allure result directories stay
-# writable from both sides.
+# The Temurin image already provides `ubuntu` with UID 1000. When bind-mounting
+# a host results directory, make it writable for that UID (the CI workflow runs
+# `chmod 0777` on the mounted directory before `docker run`).
 RUN mkdir -p /work/target/allure-results \
     && chown -R ubuntu:ubuntu /work
 

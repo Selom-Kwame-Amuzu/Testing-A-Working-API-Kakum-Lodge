@@ -100,9 +100,11 @@ independent and safe to run against any state:
   property (`-DbaseUri=...`) → `http://localhost:8080`.
 - `Dockerfile` (root) builds a test-runner image on `maven:3.9.16-eclipse-temurin-21`.
   The build stage pre-resolves dependencies and the Surefire JUnit Platform provider; the
-  runtime stage runs as non-root `ubuntu` (UID 1000, matching the GitHub Actions runner so
-  bind-mounted results are writable), defaults `BASE_URI` to `http://localhost:8080`, and
-  runs `mvn -B -o test` against a running application. It exits non-zero on any failure.
+  runtime stage runs as non-root `ubuntu` (UID 1000), defaults `BASE_URI` to
+  `http://localhost:8080`, and runs `mvn -B -o test` against a running application. It
+  exits non-zero on any failure. Because the GitHub Actions runner is UID 1001, CI runs
+  `chmod 0777` on the bind-mounted results directory so UID 1000 can write Allure results
+  (without this, Allure fails to write attachments and every test errors).
 - `.github/workflows/api-tests.yml` runs on every `push`, `pull_request`, and
   `workflow_dispatch`: builds the app (`mvn -B -DskipTests package`), starts
   `target/cabins-api-1.0.0.jar`, waits up to 60 s for `GET /api/cabins` → `200`, builds
@@ -236,6 +238,8 @@ uses `--network host`):
 
 ```bash
 docker build -t kakum-lodge-api-tests .
+mkdir -p api-tests/target/allure-results
+chmod 0777 api-tests/target/allure-results
 docker run --rm --network host -e BASE_URI=http://localhost:8080 \
   -v "$PWD/api-tests/target/allure-results:/work/target/allure-results" \
   kakum-lodge-api-tests

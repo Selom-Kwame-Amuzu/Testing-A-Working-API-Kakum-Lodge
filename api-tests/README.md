@@ -82,6 +82,7 @@ docker build -t kakum-lodge-api-tests .
 
 # Linux / CI (app runs on the host at localhost:8080)
 mkdir -p api-tests/target/allure-results
+chmod 0777 api-tests/target/allure-results   # container runs as UID 1000
 docker run --rm --network host \
   -e BASE_URI=http://localhost:8080 \
   -v "$PWD/api-tests/target/allure-results:/work/target/allure-results" \
@@ -97,7 +98,10 @@ docker run --rm \
 
 The image runs as non-root `ubuntu` (UID 1000) and executes `mvn -B -o test`
 offline with dependencies pre-resolved in the build stage. It exits non-zero on
-any test failure and writes raw Allure results to `/work/target/allure-results`.
+any test failure and writes raw Allure results to `/work/target/allure-results`;
+when bind-mounting that directory on Linux, make sure it is writable by UID 1000
+(the CI workflow runs `chmod 0777` on it, because the GitHub Actions runner is
+UID 1001).
 
 `.github/workflows/api-tests.yml` runs on `push`, `pull_request`, and
 `workflow_dispatch`: it builds the application (`mvn -B -DskipTests package`),
