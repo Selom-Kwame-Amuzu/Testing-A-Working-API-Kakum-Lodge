@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Request to book a cabin for a date range",
+  "properties": {
+    "checkIn": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-in date (inclusive), ISO-8601 yyyy-MM-dd"
+    },
+    "checkOut": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-out date (exclusive), must be after check-in and within the configured maximum stay (90 nights by default)"
+    },
+    "guests": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of guests, at least 1 and no more than the cabin sleeps",
+      "minimum": 1
+    },
+    "guestName": {
+      "type": "string",
+      "description": "Guest full name, at most 100 characters",
+      "maxLength": 100,
+      "minLength": 0
+    },
+    "phone": {
+      "type": "string",
+      "description": "Guest phone number: 7 to 15 digits, optionally prefixed with +",
+      "minLength": 1,
+      "pattern": "^\\+?[0-9]{7,15}$"
+    }
+  },
+  "required": [
+    "checkIn",
+    "checkOut",
+    "guestName",
+    "guests",
+    "phone"
+  ]
+}

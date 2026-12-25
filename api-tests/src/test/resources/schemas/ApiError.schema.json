@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Standard error response returned by every error path, including framework errors (405, 406, 415, unknown route 404) and unexpected 500 errors",
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Time the error occurred"
+    },
+    "status": {
+      "type": "integer",
+      "format": "int32",
+      "description": "HTTP status code"
+    },
+    "error": {
+      "type": "string",
+      "description": "HTTP reason phrase"
+    },
+    "message": {
+      "type": "string",
+      "description": "Human-readable explanation of the error"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Field-level validation details keyed by field or header name; empty when not applicable"
+    }
+  }
+}

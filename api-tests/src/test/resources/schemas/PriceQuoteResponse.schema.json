@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Price quote for a cabin stay over a date range",
+  "properties": {
+    "cabinId": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Cabin identifier"
+    },
+    "from": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-in date (inclusive)"
+    },
+    "to": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-out date (exclusive)"
+    },
+    "nights": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of nights in the stay"
+    },
+    "total": {
+      "type": "number",
+      "description": "Total price for the stay"
+    },
+    "nightlyRates": {
+      "type": "array",
+      "description": "Per-night rate breakdown",
+      "items": {
+        "type": "object",
+        "description": "Nightly rate for one date of a stay",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Night date"
+          },
+          "rate": {
+            "type": "number",
+            "description": "Nightly rate applied to this date"
+          }
+        }
+      }
+    }
+  }
+}

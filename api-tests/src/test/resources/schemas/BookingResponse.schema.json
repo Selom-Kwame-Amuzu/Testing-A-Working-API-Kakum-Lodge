@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Booking representation returned by create, read, and update endpoints",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Booking identifier"
+    },
+    "cabinId": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Cabin identifier"
+    },
+    "checkIn": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-in date (inclusive)"
+    },
+    "checkOut": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-out date (exclusive)"
+    },
+    "guests": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of guests"
+    },
+    "guestName": {
+      "type": "string",
+      "description": "Guest full name"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Guest phone number"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+    },
+    "sleeps": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": 1
+    },
+    "nightlyRate": {
+      "type": "number",
+      "minimum": 0.0
+    }
+  },
+  "required": [
+    "name",
+    "nightlyRate"
+  ]
+}

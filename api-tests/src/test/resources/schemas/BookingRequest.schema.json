@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "cabinId": {
+      "type": "integer",
+      "format": "int64"
+    },
+    "checkIn": {
+      "type": "string",
+      "format": "date"
+    },
+    "checkOut": {
+      "type": "string",
+      "format": "date"
+    },
+    "guests": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": 1
+    },
+    "guestName": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+    },
+    "phone": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\+?[0-9]{7,15}$"
+    }
+  },
+  "required": [
+    "cabinId",
+    "checkIn",
+    "checkOut",
+    "guestName",
+    "phone"
+  ]
+}

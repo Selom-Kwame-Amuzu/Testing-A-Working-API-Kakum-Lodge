@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Nightly rate for one date of a stay",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Night date"
+    },
+    "rate": {
+      "type": "number",
+      "description": "Nightly rate applied to this date"
+    }
+  }
+}
