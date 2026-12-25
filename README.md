@@ -112,12 +112,11 @@ do not modify its source, configuration, or root `pom.xml`:
   [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) — offline
   test-runner image and CI workflow that starts the app, runs the suite, and
   uploads Allure artifacts.
-- **GitHub Pages (currently disabled):** the pipeline uploads the Pages artifact
-  on every successful `main` run but **does not publish a live Pages site** until
-  **Settings → Pages → Source: GitHub Actions** is enabled; the `deploy-allure`
-  job warns and skips deployment while Pages is disabled. Once enabled,
-  successful `main` runs deploy the Allure report to
-  <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
+- **GitHub Pages (live):** successful `main` runs publish the Allure report via
+  the `deploy-allure` job at
+  <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>
+  (Pages source: **GitHub Actions**). If Pages is ever disabled, the job warns and
+  skips deployment without failing the workflow.
 
 ## What to hand in
 

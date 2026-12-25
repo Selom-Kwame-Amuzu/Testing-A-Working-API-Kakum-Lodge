@@ -112,10 +112,10 @@ fail, and uploads `allure-report`, raw `allure-results`, and the application log
 on failure (retained 30 days). A failed test fails the job.
 
 On successful `main` runs, a follow-up `deploy-allure` job publishes the Allure
-report to GitHub Pages once **Settings → Pages → Source** is set to **GitHub
-Actions**: <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
-If Pages is not enabled yet, that job warns and skips deployment without failing
-the workflow; enable Pages and re-run the workflow to publish.
+report to GitHub Pages (source: **GitHub Actions**):
+<https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
+If Pages is ever disabled, that job warns and skips deployment without failing
+the workflow.
 
 ## Sample report and strategy links
 
