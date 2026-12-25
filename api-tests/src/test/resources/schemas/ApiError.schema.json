@@ -28,5 +28,12 @@
       },
       "description": "Field-level validation details keyed by field or header name; empty when not applicable"
     }
-  }
+  },
+  "required": [
+    "timestamp",
+    "status",
+    "error",
+    "message",
+    "fields"
+  ]
 }

@@ -123,8 +123,9 @@ the workflow; enable Pages and re-run the workflow to publish.
   `target/allure-report/index.html`; CI uploads the same report as the
   `allure-report` artifact. Generated reports are not committed. Recorded sample
   summary: [`../docs/allure-summary.json`](../docs/allure-summary.json) (150 total,
-  149 passed, 1 skipped from a local run against `http://localhost:9090` because
-  port 8080 was occupied — CI targets port 8080).
+  149 passed, 1 skipped — the skip is the intentional `@Disabled` `FW-406-01` test
+  tracking `DEF-01`, not an ignored failure; from a local run against
+  `http://localhost:9090` because port 8080 was occupied — CI targets port 8080).
 - Strategy and rationale note: [`../docs/TEST_STRATEGY.md`](../docs/TEST_STRATEGY.md).
 - Test plan and traceability: [`../TEST_PLAN.md`](../TEST_PLAN.md) (as-built v1.1).
 - Companion Postman collection: [`../postman/README.md`](../postman/README.md).
@@ -145,8 +146,13 @@ the workflow; enable Pages and re-run the workflow to publish.
   `fields` map of non-blank strings). `Location` is validated host/port-independently;
   405 `Allow` is split on commas and trimmed; JSON responses check `Content-Type`.
 - **Schema pipeline.** `tools/generate_schemas.py` reads the root `openapi.json`,
-  copies it to `src/test/resources/contract/openapi.json` and writes self-contained
-  schemas to `src/test/resources/schemas/`. Re-run after updating the contract:
+  copies it to `src/test/resources/contract/openapi.json` and writes the component
+  schemas to `src/test/resources/schemas/` (local component `$ref`s inlined; list
+  wrappers `$ref` `CabinResponse`, `BookingResponse`, or `BookingHistoryResponse`
+  so they cannot drift). The generator also restores constraints omitted by
+  springdoc (`required` arrays for response/error contracts, `minLength: 1` for
+  `@NotBlank` fields) and references `booking.max-stay-nights` instead of
+  duplicating the configurable stay limit. Re-run after updating the contract:
   `python api-tests/tools/generate_schemas.py` from the repository root.
 - **Failure evidence.** `AllureRestAssured` attaches request/response details and
   `RestAssured.enableLoggingOfRequestAndResponseIfValidationFails()` logs failing

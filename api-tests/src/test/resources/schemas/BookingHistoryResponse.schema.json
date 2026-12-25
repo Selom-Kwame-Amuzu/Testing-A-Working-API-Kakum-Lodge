@@ -123,5 +123,13 @@
       ],
       "description": "Immutable pricing snapshot at the time of the event; null when the cabin is gone or the stay exceeds the pricing limit"
     }
-  }
+  },
+  "required": [
+    "eventId",
+    "bookingId",
+    "type",
+    "occurredAt",
+    "booking",
+    "priceQuote"
+  ]
 }

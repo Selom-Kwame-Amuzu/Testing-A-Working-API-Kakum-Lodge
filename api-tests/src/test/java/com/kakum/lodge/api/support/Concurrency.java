@@ -5,10 +5,12 @@ import io.restassured.response.Response;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,8 +46,16 @@ public final class Concurrency {
             start.countDown();
 
             List<Response> responses = new ArrayList<>();
-            for (Future<Response> future : futures) {
-                responses.add(future.get(15, TimeUnit.SECONDS));
+            for (int index = 0; index < futures.size(); index++) {
+                try {
+                    responses.add(futures.get(index).get(15, TimeUnit.SECONDS));
+                } catch (TimeoutException ex) {
+                    throw new AssertionError(
+                            "Concurrent task " + index + " did not complete within 15 seconds", ex);
+                } catch (ExecutionException ex) {
+                    throw new AssertionError(
+                            "Concurrent task " + index + " failed: " + ex.getCause(), ex.getCause());
+                }
             }
             return responses;
         } finally {

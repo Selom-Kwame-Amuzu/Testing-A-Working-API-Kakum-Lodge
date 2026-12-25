@@ -103,15 +103,20 @@ do not modify its source, configuration, or root `pom.xml`:
 - [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md) — strategy, rationale,
   observed API behaviours, and the tracked `406 Not Acceptable` gap (DEF-01).
 - [`docs/allure-summary.json`](docs/allure-summary.json) — recorded sample Allure
-  summary (150 tests: 149 passed, 1 skipped DEF-01). The full HTML report is
+  summary (150 tests: 149 passed, 1 skipped). The single skip is the intentional
+  `@Disabled` test `FW-406-01` documenting the tracked `DEF-01` `406 Not
+  Acceptable` contract gap, not an ignored failure. The full HTML report is
   generated locally at `api-tests/target/allure-report/index.html` with
   `cd api-tests && mvn allure:report` and uploaded by CI as an artifact.
 - [`Dockerfile`](Dockerfile) and
   [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) — offline
   test-runner image and CI workflow that starts the app, runs the suite, and
   uploads Allure artifacts.
-- **GitHub Pages (optional):** enable **Settings → Pages → Source: GitHub
-  Actions**; successful `main` runs then deploy the Allure report to
+- **GitHub Pages (currently disabled):** the pipeline uploads the Pages artifact
+  on every successful `main` run but **does not publish a live Pages site** until
+  **Settings → Pages → Source: GitHub Actions** is enabled; the `deploy-allure`
+  job warns and skips deployment while Pages is disabled. Once enabled,
+  successful `main` runs deploy the Allure report to
   <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
 
 ## What to hand in

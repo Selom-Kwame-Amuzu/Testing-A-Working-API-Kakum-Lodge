@@ -12,5 +12,9 @@
       "type": "number",
       "description": "Nightly rate applied to this date"
     }
-  }
+  },
+  "required": [
+    "date",
+    "rate"
+  ]
 }

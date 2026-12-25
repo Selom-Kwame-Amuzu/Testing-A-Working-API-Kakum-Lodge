@@ -60,9 +60,11 @@ are no version ranges or `LATEST`/`RELEASE` references. The compiler targets Jav
 Response bodies are checked in two layers:
 
 1. **JSON Schema** generated from the pinned `openapi.json` (`api-tests/tools/generate_schemas.py`
-   writes self-contained schemas to `api-tests/src/test/resources/schemas/`). This checks
-   required fields, types, formats, and enums while leaving `additionalProperties` at the
-   OpenAPI default (allowed).
+   writes component schemas to `api-tests/src/test/resources/schemas/`, with list wrappers
+   `$ref`-ing the corresponding item schema so they cannot drift; the generator also
+   restores `required` arrays and `minLength: 1` constraints that springdoc omits). This
+   checks required fields, types, formats, and enums while leaving `additionalProperties`
+   at the OpenAPI default (allowed).
 2. **Explicit field values** for the contract fields each scenario cares about (echoed
    request values, seed cabin values, quote arithmetic, history event order/snapshots,
    etc.), with `0.001` tolerance for money values.

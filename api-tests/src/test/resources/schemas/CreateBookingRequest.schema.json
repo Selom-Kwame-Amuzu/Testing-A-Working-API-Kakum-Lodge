@@ -11,7 +11,7 @@
     "checkOut": {
       "type": "string",
       "format": "date",
-      "description": "Check-out date (exclusive), must be after check-in and within the configured maximum stay (90 nights by default)"
+      "description": "Check-out date (exclusive), must be after check-in and within the configured maximum stay (booking.max-stay-nights)"
     },
     "guests": {
       "type": "integer",
@@ -23,7 +23,7 @@
       "type": "string",
       "description": "Guest full name, at most 100 characters",
       "maxLength": 100,
-      "minLength": 0
+      "minLength": 1
     },
     "phone": {
       "type": "string",

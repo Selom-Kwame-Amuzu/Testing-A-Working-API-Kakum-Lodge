@@ -36,5 +36,14 @@
       "type": "string",
       "description": "Guest phone number"
     }
-  }
+  },
+  "required": [
+    "id",
+    "cabinId",
+    "checkIn",
+    "checkOut",
+    "guests",
+    "guestName",
+    "phone"
+  ]
 }

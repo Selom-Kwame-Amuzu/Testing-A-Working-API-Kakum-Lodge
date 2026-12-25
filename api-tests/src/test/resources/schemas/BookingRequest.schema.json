@@ -22,7 +22,7 @@
     "guestName": {
       "type": "string",
       "maxLength": 100,
-      "minLength": 0
+      "minLength": 1
     },
     "phone": {
       "type": "string",

@@ -7,10 +7,16 @@ Reads:  openapi.json (the contract snapshot for the API commit under test)
 Writes: api-tests/src/test/resources/contract/openapi.json
         api-tests/src/test/resources/schemas/<Schema>.schema.json
 
-The generated schemas are self-contained (local $refs are inlined) and are used
-by REST Assured's JSON Schema validation. OpenAPI's default "additional
+The generated component schemas inline local $refs, while the list-wrapper
+schemas reference the corresponding item schema with a relative $ref. They are
+used by REST Assured's JSON Schema validation. OpenAPI's default "additional
 properties are allowed" behaviour is preserved, so additive fields such as
 future seasonal pricing do not break unrelated contract tests.
+
+The springdoc-generated OpenAPI snapshot omits a few constraints the
+application actually enforces (Bean Validation) or guarantees in its response
+DTOs; CONTRACT_OVERRIDES tightens the generated schemas to match that contract
+without editing the pinned root openapi.json.
 """
 import copy
 import json
@@ -28,6 +34,47 @@ LIST_SCHEMAS = {
     "CabinResponseList": "CabinResponse",
     "BookingResponseList": "BookingResponse",
     "BookingHistoryResponseList": "BookingHistoryResponse",
+}
+
+# Fields the API contract guarantees on responses (and that Bean Validation
+# enforces on requests). springdoc omits some of these from ``required``.
+REQUIRED_FIELDS = {
+    "ApiError": ["timestamp", "status", "error", "message", "fields"],
+    "CabinResponse": ["id", "name", "sleeps", "nightlyRate"],
+    "BookingResponse": [
+        "id",
+        "cabinId",
+        "checkIn",
+        "checkOut",
+        "guests",
+        "guestName",
+        "phone",
+    ],
+    "PriceQuoteResponse": ["cabinId", "from", "to", "nights", "total", "nightlyRates"],
+    "NightlyRateResponse": ["date", "rate"],
+    "BookingHistoryResponse": [
+        "eventId",
+        "bookingId",
+        "type",
+        "occurredAt",
+        "booking",
+        "priceQuote",
+    ],
+}
+
+# @NotBlank fields must have a minimum length of 1, not the springdoc default 0.
+MIN_LENGTH_OVERRIDES = {
+    ("CabinRequest", "name"): 1,
+    ("BookingRequest", "guestName"): 1,
+    ("CreateBookingRequest", "guestName"): 1,
+}
+
+# Avoid duplicating the configurable booking.max-stay-nights value in the schema.
+DESCRIPTION_OVERRIDES = {
+    ("CreateBookingRequest", "checkOut"): (
+        "Check-out date (exclusive), must be after check-in and within the "
+        "configured maximum stay (booking.max-stay-nights)"
+    ),
 }
 
 
@@ -68,13 +115,33 @@ def inline_refs(node, doc, seen):
     return out
 
 
+def apply_contract_overrides(components):
+    """Return a copy of the component schemas with omitted constraints restored."""
+    components = copy.deepcopy(components)
+    for name, fields in REQUIRED_FIELDS.items():
+        schema = components[name]
+        required = list(schema.get("required", []))
+        for field in fields:
+            if field not in required:
+                required.append(field)
+        schema["required"] = required
+
+    for (name, prop), min_length in MIN_LENGTH_OVERRIDES.items():
+        components[name]["properties"][prop]["minLength"] = min_length
+
+    for (name, prop), description in DESCRIPTION_OVERRIDES.items():
+        components[name]["properties"][prop]["description"] = description
+
+    return components
+
+
 def main():
     doc = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
     CONTRACT.mkdir(parents=True, exist_ok=True)
     SCHEMAS.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "openapi.json", CONTRACT / "openapi.json")
 
-    components = doc["components"]["schemas"]
+    components = apply_contract_overrides(doc["components"]["schemas"])
     generated = {}
     for name, schema in components.items():
         schema = inline_refs(schema, doc, set())
@@ -88,7 +155,7 @@ def main():
         schema = {
             "$schema": DRAFT,
             "type": "array",
-            "items": copy.deepcopy(generated[item_name]),
+            "items": {"$ref": f"{item_name}.schema.json"},
         }
         (SCHEMAS / f"{list_name}.schema.json").write_text(
             json.dumps(schema, indent=2) + "\n", encoding="utf-8"

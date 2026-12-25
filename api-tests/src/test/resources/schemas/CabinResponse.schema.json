@@ -16,5 +16,11 @@
     "nightlyRate": {
       "type": "number"
     }
-  }
+  },
+  "required": [
+    "id",
+    "name",
+    "sleeps",
+    "nightlyRate"
+  ]
 }
