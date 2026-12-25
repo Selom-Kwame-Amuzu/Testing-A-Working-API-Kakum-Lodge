@@ -1,0 +1,106 @@
+name: API Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: REST Assured API suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            pom.xml
+            api-tests/pom.xml
+
+      - name: Build application
+        run: mvn -B -DskipTests package
+
+      - name: Start application
+        run: |
+          nohup java -jar target/cabins-api-1.0.0.jar > "$RUNNER_TEMP/app.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/app.pid"
+
+      - name: Wait for API readiness
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/cabins > /dev/null; then
+              echo "API is ready after ${attempt}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API did not become ready within 60s"
+          cat "$RUNNER_TEMP/app.log"
+          exit 1
+
+      - name: Build test-runner image
+        run: docker build -t kakum-lodge-api-tests:ci .
+
+      - name: Run API tests in Docker
+        run: |
+          mkdir -p api-tests/target/allure-results
+          docker run --rm --network host \
+            -e BASE_URI=http://localhost:8080 \
+            -v "$PWD/api-tests/target/allure-results:/work/target/allure-results" \
+            kakum-lodge-api-tests:ci
+
+      - name: Generate Allure report
+        if: always()
+        working-directory: api-tests
+        run: |
+          if [ -d target/allure-results ] && [ -n "$(ls -A target/allure-results)" ]; then
+            mvn -B allure:report
+          else
+            echo "No Allure results were produced (tests may have failed before starting)."
+            exit 1
+          fi
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: api-tests/target/allure-report
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Allure raw results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: api-tests/target/allure-results
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload application log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-log
+          path: ${{ runner.temp }}/app.log
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Stop application
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/app.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/app.pid")" || true
+          fi
