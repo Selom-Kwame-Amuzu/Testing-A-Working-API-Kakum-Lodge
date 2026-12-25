@@ -85,6 +85,32 @@ behave today. Both must still hold when you are done.
 - `TEST_NOTE.md` — what the tests cover, what they do not, and the baseline caveat
 - `openapi.json` — generated OpenAPI snapshot served at `/v3/api-docs`
 
+## QA deliverables (API test suite)
+
+Black-box deliverables for the booking API live alongside the application and
+do not modify its source, configuration, or root `pom.xml`:
+
+- [`api-tests/`](api-tests/README.md) — separate Maven project with REST Assured
+  6.0.1, JUnit 5, and Allure; pinned dependencies, one test per scenario, and
+  JSON Schema validation against the pinned OpenAPI contract. Run with
+  `cd api-tests && mvn test` against a running API (or point `BASE_URI` at
+  another port).
+- [`postman/`](postman/README.md) — companion Postman collection and local
+  environment (74 requests, 209 assertions) for exploring and sanity-checking
+  the same endpoints.
+- [`TEST_PLAN.md`](TEST_PLAN.md) — as-built test plan, coverage matrix, and
+  traceability.
+- [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md) — strategy, rationale,
+  observed API behaviours, and the tracked `406 Not Acceptable` gap (DEF-01).
+- [`docs/allure-summary.json`](docs/allure-summary.json) — recorded sample Allure
+  summary (150 tests: 149 passed, 1 skipped DEF-01). The full HTML report is
+  generated locally at `api-tests/target/allure-report/index.html` with
+  `cd api-tests && mvn allure:report` and uploaded by CI as an artifact.
+- [`Dockerfile`](Dockerfile) and
+  [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) — offline
+  test-runner image and CI workflow that starts the app, runs the suite, and
+  uploads Allure artifacts.
+
 ## What to hand in
 
 - `API_DESIGN.md` — the design note (resource model, endpoints, retry contract, storage seams)
