@@ -109,9 +109,12 @@ on failure (retained 30 days). A failed test fails the job.
 
 ## Sample report and strategy links
 
-- Committed sample Allure report: [`../docs/allure-report/index.html`](../docs/allure-report/index.html)
-  (150 total, 149 passed, 1 skipped; generated locally against
-  `http://localhost:9090` because port 8080 was occupied — CI targets port 8080).
+- Allure report: generate it locally with `mvn allure:report` and open
+  `target/allure-report/index.html`; CI uploads the same report as the
+  `allure-report` artifact. Generated reports are not committed. Recorded sample
+  summary: [`../docs/allure-summary.json`](../docs/allure-summary.json) (150 total,
+  149 passed, 1 skipped from a local run against `http://localhost:9090` because
+  port 8080 was occupied — CI targets port 8080).
 - Strategy and rationale note: [`../docs/TEST_STRATEGY.md`](../docs/TEST_STRATEGY.md).
 - Test plan and traceability: [`../TEST_PLAN.md`](../TEST_PLAN.md) (as-built v1.1).
 - Companion Postman collection: [`../postman/README.md`](../postman/README.md).
