@@ -445,7 +445,7 @@ For each test case marked as happy path, the minimum assertions before it can pa
 
 ### 9.2 GitHub Actions workflow (`.github/workflows/api-tests.yml`)
 
-**Triggers:** `push` (all branches), `pull_request`, and `workflow_dispatch`. **Permissions:** `contents: read`. **Single job** `api-tests`, `runs-on: ubuntu-latest`, `timeout-minutes: 30`.
+**Triggers:** `push` (all branches), `pull_request`, and `workflow_dispatch`. **Permissions:** top-level `contents: read`; the `deploy-allure` job adds `pages: write` and `id-token: write`. **Job `api-tests`:** `runs-on: ubuntu-latest`, `timeout-minutes: 30`. **Job `deploy-allure`:** runs only after `api-tests` succeeds on `main` (`push` or `workflow_dispatch`), in the `github-pages` environment with a `pages` concurrency group.
 
 **Steps:**
 
@@ -461,8 +461,11 @@ For each test case marked as happy path, the minimum assertions before it can pa
 10. **Upload Allure raw results (`if: always()`)** — name `allure-results`, path `api-tests/target/allure-results`, `if-no-files-found: error`, retention 30 days.
 11. **Upload application log on failure (`if: failure()`)** — name `application-log`, path `${{ runner.temp }}/app.log`, `if-no-files-found: ignore`, retention 30 days.
 12. **Stop application (`if: always()`)** — if `$RUNNER_TEMP/app.pid` exists, `kill "$(cat "$RUNNER_TEMP/app.pid")" || true`.
+13. **Upload GitHub Pages artifact (`if: success() && github.ref == 'refs/heads/main'`)** — `actions/upload-pages-artifact@v3` with `path: api-tests/target/allure-report`.
 
-**Failure semantics:** a failed test makes step 7 exit non-zero; report generation, artifact upload, and app stop still run because of `if: always()`; the job's final conclusion remains **failure**. A compile error, Docker build error, or app-start failure also fails the job (no silent green pipeline). No `continue-on-error` is used on the test step. The workflow file has been reviewed locally and the same Docker image/run command was verified locally; the remote GitHub Actions run is the final confirmation after pushing.
+**`deploy-allure` job (GitHub Pages):** checks `GET /repos/{owner}/{repo}/pages` with the workflow token; if Pages is enabled (HTTP `200`), runs `actions/deploy-pages@v4` to publish the report at <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>; otherwise emits a warning and skips deployment. To enable Pages, set **Settings → Pages → Source: GitHub Actions** (then re-run the workflow or push to `main`). The job only runs after `api-tests` succeeds, so a failing suite never publishes.
+
+**Failure semantics:** a failed test makes step 7 exit non-zero; report generation, artifact upload, and app stop still run because of `if: always()`; the job's final conclusion remains **failure**, and `deploy-allure` is skipped because it needs `api-tests`. A compile error, Docker build error, or app-start failure also fails the job (no silent green pipeline). No `continue-on-error` is used on the test step. The Docker image/run command was verified locally and the remote GitHub Actions run was verified green; deployment to Pages requires Pages to be enabled once in repository settings.
 
 ### 9.3 Postman in the workflow?
 

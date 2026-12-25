@@ -105,6 +105,11 @@ independent and safe to run against any state:
   exits non-zero on any failure. Because the GitHub Actions runner is UID 1001, CI runs
   `chmod 0777` on the bind-mounted results directory so UID 1000 can write Allure results
   (without this, Allure fails to write attachments and every test errors).
+- `deploy-allure` (after `api-tests` succeeds on `main`) uploads the generated Allure report
+  as a Pages artifact and deploys it with `actions/deploy-pages@v4`; if GitHub Pages is not
+  enabled yet (`Settings → Pages → Source: GitHub Actions`), the job emits a warning and
+  skips deployment so the test workflow stays green. Live report:
+  <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
 - `.github/workflows/api-tests.yml` runs on every `push`, `pull_request`, and
   `workflow_dispatch`: builds the app (`mvn -B -DskipTests package`), starts
   `target/cabins-api-1.0.0.jar`, waits up to 60 s for `GET /api/cabins` → `200`, builds
@@ -129,9 +134,11 @@ independent and safe to run against any state:
   `runStarted`) before each test. No custom `categories.json` or `executor.json` is
   configured in the as-built suite; the report uses Allure's defaults.
 - The full HTML report is a generated artifact: `mvn allure:report` writes it to
-  `api-tests/target/allure-report/index.html` locally, and CI uploads it as the
-  `allure-report` artifact. It is not committed to the repository (the generated report
-  is thousands of files and embeds raw request/response attachments).
+  `api-tests/target/allure-report/index.html` locally, CI uploads it as the
+  `allure-report` artifact, and — once GitHub Pages is enabled — the `deploy-allure` job
+  publishes it at <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
+  It is not committed to the repository (the generated report is thousands of files and
+  embeds raw request/response attachments).
 - The recorded sample summary is committed at
   [`allure-summary.json`](allure-summary.json): **150 total, 149 passed, 1 skipped**.
   It came from a local run against the application built from this repository's source;
@@ -223,7 +230,7 @@ documented so future test changes do not "correct" current behaviour by accident
 | Companion Postman collection + environment + notes | `postman/` — see `postman/README.md` |
 | Test-runner Dockerfile + `.dockerignore` | repository root |
 | GitHub Actions workflow | `.github/workflows/api-tests.yml` |
-| Allure report | Generated locally at `api-tests/target/allure-report/index.html` via `mvn allure:report`, and uploaded by CI as the `allure-report` artifact; recorded sample summary in `docs/allure-summary.json` |
+| Allure report | Generated locally at `api-tests/target/allure-report/index.html` via `mvn allure:report`, uploaded by CI as the `allure-report` artifact, and deployable to GitHub Pages by the `deploy-allure` job (enable **Settings → Pages → Source: GitHub Actions**); recorded sample summary in `docs/allure-summary.json` |
 | Test plan / traceability | `TEST_PLAN.md` |
 | This strategy and rationale note | `docs/TEST_STRATEGY.md` |
 

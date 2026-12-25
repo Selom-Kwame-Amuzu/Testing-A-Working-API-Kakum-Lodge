@@ -110,6 +110,9 @@ do not modify its source, configuration, or root `pom.xml`:
   [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) — offline
   test-runner image and CI workflow that starts the app, runs the suite, and
   uploads Allure artifacts.
+- **GitHub Pages (optional):** enable **Settings → Pages → Source: GitHub
+  Actions**; successful `main` runs then deploy the Allure report to
+  <https://selom-kwame-amuzu.github.io/Testing-A-Working-API-Kakum-Lodge/>.
 
 ## What to hand in
 
